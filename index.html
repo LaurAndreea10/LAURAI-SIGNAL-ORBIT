@@ -1,0 +1,5648 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta
+  name="description"
+  content="LaurAi Signal Orbit — generator și sistem interactiv de semnături email pentru Laura Andreea."
+/>
+
+<title>LaurAi · Signal Orbit — Email Signature Studio</title>
+
+<style>
+/* =========================================================
+   LAURAI · SIGNAL ORBIT
+   EMAIL SIGNATURE STUDIO
+   CodePen Challenge · Email Signatures
+========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #070914;
+  --surface: #101426;
+  --surface-2: #151a31;
+  --surface-3: #1c223e;
+
+  --text: #f6f5ff;
+  --muted: #949bc4;
+
+  --accent: #8b7cff;
+  --accent-soft: #b8adff;
+  --signal: #75eac5;
+
+  --warning: #ffc668;
+  --danger: #ff7185;
+  --success: #75eac5;
+
+  --border: rgba(187, 177, 255, 0.16);
+
+  --shadow:
+    0 35px 100px rgba(0, 0, 0, 0.42),
+    0 0 80px rgba(139, 124, 255, 0.06);
+}
+
+body.light {
+  --bg: #eef0fa;
+  --surface: #ffffff;
+  --surface-2: #f5f4ff;
+  --surface-3: #ebeafd;
+
+  --text: #171727;
+  --muted: #696d88;
+
+  --border: rgba(74, 60, 138, 0.15);
+
+  --shadow:
+    0 30px 70px rgba(40, 35, 90, 0.14);
+}
+
+body.high-contrast {
+  --bg: #000000;
+  --surface: #050505;
+  --surface-2: #111111;
+  --surface-3: #191919;
+
+  --text: #ffffff;
+  --muted: #eeeeee;
+
+  --accent: #c8c0ff;
+  --accent-soft: #eeeaff;
+  --signal: #75ffd2;
+
+  --border: rgba(255, 255, 255, 0.7);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  color: var(--text);
+
+  background:
+    radial-gradient(
+      circle at 10% 5%,
+      rgba(139, 124, 255, 0.16),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 0,
+      rgba(117, 234, 197, 0.08),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(255, 126, 182, 0.05),
+      transparent 36%
+    ),
+    var(--bg);
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  outline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 99999;
+
+  transform: translateY(-200%);
+
+  padding: 10px 14px;
+
+  color: #000;
+  background: #fff;
+
+  border-radius: 10px;
+
+  font-weight: 900;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.app {
+  width: min(1500px, calc(100% - 20px));
+  margin: auto;
+  padding: 14px 0 72px;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.035),
+      rgba(255, 255, 255, 0.012)
+    );
+
+  box-shadow: var(--shadow);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.topbar {
+  position: sticky;
+  top: 8px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 10px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 17px;
+
+  background:
+    color-mix(
+      in srgb,
+      var(--surface) 88%,
+      transparent
+    );
+
+  backdrop-filter: blur(18px);
+
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.logo {
+  position: relative;
+
+  width: 40px;
+  height: 40px;
+
+  flex: 0 0 40px;
+
+  border: 1px solid var(--border);
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(139, 124, 255, 0.25),
+      rgba(117, 234, 197, 0.07)
+    );
+}
+
+.logo::before {
+  content: "";
+
+  position: absolute;
+  inset: 12px;
+
+  border: 2px solid var(--accent-soft);
+  border-radius: 50%;
+}
+
+.logo::after {
+  content: "";
+
+  position: absolute;
+  left: 7px;
+  top: 16px;
+
+  width: 25px;
+  height: 8px;
+
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+
+  transform: rotate(-24deg);
+}
+
+.brand strong {
+  display: block;
+
+  overflow: hidden;
+
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.brand small {
+  display: block;
+
+  margin-top: 2px;
+
+  color: var(--muted);
+
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn {
+  min-height: 38px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.025);
+
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(139, 124, 255, 0.5);
+  background: rgba(139, 124, 255, 0.08);
+}
+
+.btn.primary {
+  border-color: transparent;
+
+  color: #10121d;
+
+  background:
+    linear-gradient(
+      120deg,
+      var(--accent-soft),
+      var(--signal)
+    );
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(190px, 260px);
+  align-items: end;
+  gap: 24px;
+
+  padding: 40px 8px 30px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 7px 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 999px;
+
+  color: var(--accent-soft);
+  background: rgba(139, 124, 255, 0.06);
+
+  font-size: 10px;
+  font-weight: 900;
+
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: var(--signal);
+
+  box-shadow:
+    0 0 0 4px rgba(117, 234, 197, 0.08),
+    0 0 18px rgba(117, 234, 197, 0.55);
+}
+
+.hero h1 {
+  margin: 14px 0 0;
+
+  font-size: clamp(46px, 6vw, 86px);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+}
+
+.gradient {
+  color: transparent;
+
+  background:
+    linear-gradient(
+      100deg,
+      var(--text),
+      var(--accent-soft),
+      var(--signal)
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero p {
+  max-width: 760px;
+
+  margin: 24px 0 0;
+
+  color: var(--muted);
+
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.version-card {
+  padding: 18px;
+
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.version-card strong {
+  display: block;
+
+  margin-bottom: 6px;
+
+  font-size: 25px;
+}
+
+.version-card span {
+  color: var(--muted);
+
+  font-size: 9px;
+  line-height: 1.5;
+
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   MAIN TABS
+========================================================= */
+
+.main-tabs {
+  display: flex;
+  gap: 7px;
+
+  margin-bottom: 12px;
+  padding: 8px;
+
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  background: var(--surface);
+}
+
+.main-tab {
+  flex: 1;
+
+  min-width: 120px;
+  min-height: 40px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: var(--muted);
+  background: transparent;
+
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.main-tab.active {
+  color: var(--text);
+
+  border-color: var(--border);
+
+  background: rgba(139, 124, 255, 0.12);
+}
+
+.tab-page {
+  display: none;
+}
+
+.tab-page.active {
+  display: block;
+}
+
+/* =========================================================
+   BUILD
+========================================================= */
+
+.build-grid {
+  display: grid;
+  grid-template-columns:
+    330px
+    minmax(420px, 1fr)
+    290px;
+
+  gap: 12px;
+  align-items: start;
+}
+
+.editor,
+.inspector {
+  position: sticky;
+  top: 74px;
+
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+
+  padding: 14px;
+}
+
+.group {
+  padding: 4px 0 15px;
+  margin-bottom: 13px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.group:last-child {
+  border-bottom: 0;
+}
+
+.group h3 {
+  margin: 4px 0 13px;
+
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-bottom: 5px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 39px;
+
+  padding: 9px 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  padding: 7px 0;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   PREVIEW
+========================================================= */
+
+.preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px;
+  margin-bottom: 10px;
+}
+
+.preview-tools {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.preview-tools button {
+  min-height: 34px;
+
+  padding: 0 9px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  color: var(--muted);
+  background: transparent;
+
+  cursor: pointer;
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.preview-tools button.active {
+  color: var(--text);
+
+  background: rgba(139, 124, 255, 0.12);
+}
+
+.mail-shell {
+  overflow: hidden;
+
+  min-height: 640px;
+
+  border: 1px solid var(--border);
+  border-radius: 20px;
+
+  background: var(--surface);
+
+  box-shadow: var(--shadow);
+}
+
+.mail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  height: 46px;
+  padding: 0 14px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dots span {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+}
+
+.dots span:nth-child(1) {
+  background: #ff6d79;
+}
+
+.dots span:nth-child(2) {
+  background: #ffc760;
+}
+
+.dots span:nth-child(3) {
+  background: #6ee0ae;
+}
+
+.client-name {
+  color: var(--muted);
+
+  font-size: 9px;
+  font-weight: 900;
+
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mail-body {
+  display: grid;
+  place-items: center;
+
+  min-height: 594px;
+
+  padding: 30px;
+
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(139, 124, 255, 0.08),
+      transparent 35%
+    );
+}
+
+.email-preview {
+  width: min(720px, 100%);
+  min-height: 430px;
+
+  padding: 28px;
+
+  color: #222;
+  background: #fff;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.28);
+
+  transition:
+    width 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.mail-shell.mobile .email-preview {
+  width: 375px;
+  max-width: 100%;
+}
+
+.mail-shell.narrow .email-preview {
+  width: 320px;
+  max-width: 100%;
+}
+
+.mail-shell.email-dark .email-preview {
+  color: #eee;
+  background: #202124;
+}
+
+.mail-shell.email-dark .fake-line {
+  background: #34363a;
+}
+
+.fake-line {
+  height: 7px;
+  margin-bottom: 8px;
+
+  border-radius: 10px;
+  background: #eceef2;
+}
+
+.fake-line:nth-child(1) {
+  width: 86%;
+}
+
+.fake-line:nth-child(2) {
+  width: 70%;
+}
+
+.fake-line:nth-child(3) {
+  width: 53%;
+  margin-bottom: 28px;
+}
+
+.signature-host {
+  overflow: auto;
+}
+
+.signature-host.debug table,
+.signature-host.debug td {
+  outline: 1px dashed rgba(255, 0, 0, 0.5);
+}
+
+/* =========================================================
+   ANATOMY
+========================================================= */
+
+.anatomy-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+
+  margin-top: 12px;
+}
+
+.anatomy-item {
+  padding: 9px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  text-align: center;
+
+  font-size: 9px;
+}
+
+.anatomy-item strong {
+  display: block;
+
+  margin-bottom: 3px;
+}
+
+.anatomy-item span {
+  color: var(--muted);
+}
+
+/* =========================================================
+   HEALTH
+========================================================= */
+
+.inspector h3 {
+  margin: 3px 0 12px;
+
+  font-size: 12px;
+}
+
+.score {
+  display: grid;
+  place-items: center;
+
+  width: 120px;
+  height: 120px;
+
+  margin: 10px auto 18px;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(
+      var(--signal)
+      calc(var(--score) * 1%),
+      var(--surface-3) 0
+    );
+}
+
+.score-inner {
+  display: grid;
+  place-items: center;
+
+  width: 96px;
+  height: 96px;
+
+  border-radius: 50%;
+
+  background: var(--surface);
+}
+
+.score strong {
+  display: block;
+
+  font-size: 29px;
+}
+
+.score small {
+  color: var(--muted);
+
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.metric {
+  margin-bottom: 10px;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 5px;
+
+  font-size: 9px;
+}
+
+.metric-row span {
+  color: var(--muted);
+}
+
+.metric-bar {
+  height: 6px;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+  background: var(--surface-3);
+}
+
+.metric-fill {
+  height: 100%;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--accent),
+      var(--signal)
+    );
+}
+
+.audit {
+  display: grid;
+  gap: 6px;
+
+  margin-top: 13px;
+}
+
+.audit-item {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 7px;
+
+  padding: 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.audit-item.good b {
+  color: var(--success);
+}
+
+.audit-item.warn b {
+  color: var(--warning);
+}
+
+.audit-item.bad b {
+  color: var(--danger);
+}
+
+/* =========================================================
+   TEMPLATES
+========================================================= */
+
+.templates-page {
+  padding: 18px;
+}
+
+.templates-intro {
+  margin-bottom: 18px;
+}
+
+.templates-intro h2 {
+  margin: 0 0 6px;
+}
+
+.templates-intro p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.template-card {
+  position: relative;
+
+  min-height: 180px;
+  overflow: hidden;
+
+  padding: 15px;
+
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
+  background: var(--surface);
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.template-card:hover {
+  transform: translateY(-4px);
+
+  border-color: rgba(139, 124, 255, 0.5);
+}
+
+.template-card.active {
+  border-color: var(--signal);
+}
+
+.template-color {
+  width: 46px;
+  height: 7px;
+
+  margin-bottom: 38px;
+
+  border-radius: 10px;
+}
+
+.template-card h3 {
+  margin: 0 0 5px;
+
+  font-size: 13px;
+}
+
+.template-card p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.template-tag {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+
+  color: var(--muted);
+
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   FEATURED WORK
+========================================================= */
+
+.featured-work {
+  margin-top: 14px;
+  padding: 16px;
+}
+
+.featured-work h2 {
+  margin: 0 0 6px;
+
+  font-size: 14px;
+}
+
+.featured-work > p {
+  margin: 0 0 14px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.project-card {
+  padding: 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  text-decoration: none;
+
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(117, 234, 197, 0.4);
+}
+
+.project-card small {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: var(--signal);
+
+  font-size: 8px;
+  font-weight: 900;
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-card strong {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 11px;
+}
+
+.project-card span {
+  color: var(--muted);
+
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   TEST
+========================================================= */
+
+.test-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.test-card {
+  padding: 16px;
+}
+
+.test-card h2 {
+  margin: 0 0 15px;
+
+  font-size: 14px;
+}
+
+.client-matrix {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: 10px;
+}
+
+.client-matrix td,
+.client-matrix th {
+  padding: 9px;
+
+  border-bottom: 1px solid var(--border);
+
+  text-align: left;
+}
+
+.pass {
+  color: var(--signal);
+}
+
+.warn {
+  color: var(--warning);
+}
+
+/* =========================================================
+   AB TEST
+========================================================= */
+
+.ab-section {
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.ab-section h2 {
+  margin: 0 0 5px;
+
+  font-size: 14px;
+}
+
+.ab-section > p {
+  margin: 0 0 14px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+.ab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ab-card {
+  overflow: auto;
+
+  min-height: 390px;
+
+  padding: 20px;
+
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
+  background: #fff;
+}
+
+.ab-label {
+  margin-bottom: 10px;
+
+  color: var(--muted);
+
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   IMPORT
+========================================================= */
+
+.import-box {
+  margin-top: 12px;
+
+  padding: 16px;
+}
+
+.import-box h2 {
+  margin: 0 0 5px;
+
+  font-size: 14px;
+}
+
+.import-box p {
+  margin: 0 0 12px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+.import-box textarea {
+  width: 100%;
+  min-height: 130px;
+
+  padding: 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.025);
+
+  resize: vertical;
+}
+
+/* =========================================================
+   EXPORT
+========================================================= */
+
+.export-grid {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 12px;
+}
+
+.export-sidebar {
+  padding: 15px;
+}
+
+.export-option {
+  width: 100%;
+  min-height: 40px;
+
+  margin-bottom: 6px;
+  padding: 0 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  color: var(--muted);
+  background: transparent;
+
+  cursor: pointer;
+
+  text-align: left;
+
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.export-option.active {
+  color: var(--text);
+
+  background: rgba(139, 124, 255, 0.12);
+}
+
+.code {
+  min-height: 520px;
+  overflow: auto;
+
+  padding: 17px;
+
+  border-radius: 14px;
+
+  color: #9ff4d3;
+  background: #05070d;
+
+  font-family:
+    Consolas,
+    Monaco,
+    monospace;
+
+  font-size: 10px;
+  line-height: 1.55;
+
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.export-extra {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 18px;
+
+  margin-top: 12px;
+  padding: 16px;
+}
+
+/* =========================================================
+   QR STYLE
+========================================================= */
+
+.qr {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+
+  width: 130px;
+  height: 130px;
+
+  padding: 7px;
+  gap: 1px;
+
+  border-radius: 8px;
+
+  background: #fff;
+}
+
+.qr span {
+  background: transparent;
+}
+
+.qr span.on {
+  background: #111;
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+
+  max-width: 320px;
+
+  padding: 12px 14px;
+
+  border-radius: 12px;
+
+  color: #07110d;
+  background: var(--signal);
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.35);
+
+  font-size: 11px;
+  font-weight: 900;
+
+  opacity: 0;
+  transform: translateY(120%);
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1180px) {
+  .build-grid {
+    grid-template-columns: 300px 1fr;
+  }
+
+  .inspector {
+    position: static;
+
+    grid-column: 1 / -1;
+
+    max-height: none;
+  }
+
+  .template-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .build-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor,
+  .inspector {
+    position: static;
+
+    max-height: none;
+  }
+
+  .test-grid,
+  .export-grid,
+  .export-extra {
+    grid-template-columns: 1fr;
+  }
+
+  .template-grid,
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .brand small {
+    display: none;
+  }
+
+  .actions .btn {
+    min-height: 34px;
+    padding: 0 8px;
+  }
+
+  .hero h1 {
+    font-size: 44px;
+  }
+
+  .template-grid,
+  .project-grid,
+  .ab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mail-body {
+    padding: 12px;
+  }
+
+  .email-preview {
+    padding: 18px 12px;
+  }
+
+  .anatomy-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<a
+  href="#studio"
+  class="skip-link"
+>
+  Mergi la editor
+</a>
+
+<div class="app">
+
+<!-- ======================================================
+     HEADER
+======================================================= -->
+
+<header class="topbar">
+
+  <div class="brand">
+
+    <div
+      class="logo"
+      aria-hidden="true"
+    ></div>
+
+    <div>
+
+      <strong>
+        LAURAI / SIGNAL ORBIT
+      </strong>
+
+      <small>
+        Email Signature Studio · v4.1
+      </small>
+
+    </div>
+
+  </div>
+
+  <div class="actions">
+
+    <button
+      class="btn"
+      id="undoBtn"
+      type="button"
+      aria-label="Undo"
+    >
+      ↶
+    </button>
+
+    <button
+      class="btn"
+      id="redoBtn"
+      type="button"
+      aria-label="Redo"
+    >
+      ↷
+    </button>
+
+    <button
+      class="btn"
+      id="languageBtn"
+      type="button"
+    >
+      EN
+    </button>
+
+    <button
+      class="btn"
+      id="contrastBtn"
+      type="button"
+      title="High contrast"
+    >
+      ◐
+    </button>
+
+    <button
+      class="btn"
+      id="themeBtn"
+      type="button"
+      title="Theme"
+    >
+      ☾
+    </button>
+
+    <button
+      class="btn primary"
+      id="copySignatureBtn"
+      type="button"
+    >
+      Copiază semnătura
+    </button>
+
+  </div>
+
+</header>
+
+<!-- ======================================================
+     HERO
+======================================================= -->
+
+<section class="hero">
+
+  <div>
+
+    <div class="eyebrow">
+
+      <span class="live-dot"></span>
+
+      <span id="challengeLabel">
+        LAURAI · PROFESSIONAL SIGNATURE SYSTEM
+      </span>
+
+    </div>
+
+    <h1>
+      Laura Andreea
+      <br />
+
+      <span class="gradient">
+        CRM × Front-end.
+      </span>
+    </h1>
+
+    <p id="heroText">
+      Construiesc interfețe CRM și dashboard-uri care transformă
+      procese complicate în fluxuri clare, combinând experiența
+      din CRM și marketing cu front-end development.
+    </p>
+
+  </div>
+
+  <div class="version-card">
+
+    <strong>
+      LaurAi
+    </strong>
+
+    <span>
+      CRM · dashboards · marketing-tech · front-end
+    </span>
+
+  </div>
+
+</section>
+
+<!-- ======================================================
+     MAIN NAVIGATION
+======================================================= -->
+
+<nav
+  class="main-tabs"
+  aria-label="Studio navigation"
+>
+
+  <button
+    class="main-tab active"
+    data-page="build"
+    type="button"
+  >
+    01 · Build
+  </button>
+
+  <button
+    class="main-tab"
+    data-page="templates"
+    type="button"
+  >
+    02 · Templates
+  </button>
+
+  <button
+    class="main-tab"
+    data-page="test"
+    type="button"
+  >
+    03 · Test
+  </button>
+
+  <button
+    class="main-tab"
+    data-page="export"
+    type="button"
+  >
+    04 · Export
+  </button>
+
+</nav>
+
+<!-- ======================================================
+     BUILD PAGE
+======================================================= -->
+
+<main
+  class="tab-page active"
+  id="page-build"
+>
+
+<div
+  class="build-grid"
+  id="studio"
+>
+
+<!-- ======================================================
+     EDITOR
+======================================================= -->
+
+<aside
+  class="editor panel"
+  aria-label="Editor semnătură"
+>
+
+<div class="group">
+
+<h3>
+  Identitate
+</h3>
+
+<div class="field">
+
+<label>
+  Nume
+</label>
+
+<input
+  data-state="name"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Titlu profesional
+</label>
+
+<input
+  data-state="role"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Brand
+</label>
+
+<input
+  data-state="company"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Direcție
+</label>
+
+<input
+  data-state="department"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Tagline
+</label>
+
+<input
+  data-state="tagline"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Locație
+</label>
+
+<input
+  data-state="location"
+/>
+
+</div>
+
+</div>
+
+<div class="group">
+
+<h3>
+  Contact
+</h3>
+
+<div class="field">
+
+<label>
+  Email
+</label>
+
+<input
+  type="email"
+  data-state="email"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Telefon
+</label>
+
+<input
+  data-state="phone"
+  placeholder="Opțional"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Portofoliu
+</label>
+
+<input
+  data-state="website"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  LinkedIn
+</label>
+
+<input
+  data-state="linkedin"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  GitHub
+</label>
+
+<input
+  data-state="github"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  CodePen
+</label>
+
+<input
+  data-state="codepen"
+/>
+
+</div>
+
+</div>
+
+<div class="group">
+
+<h3>
+  Signal status
+</h3>
+
+<div class="field">
+
+<label>
+  Status
+</label>
+
+<select data-state="status">
+
+  <option value="projects">
+    Open for projects
+  </option>
+
+  <option value="available">
+    Available
+  </option>
+
+  <option value="focus">
+    Focus mode
+  </option>
+
+  <option value="busy">
+    Busy
+  </option>
+
+  <option value="vacation">
+    Vacation
+  </option>
+
+  <option value="offline">
+    Offline
+  </option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+  Mesaj disponibilitate
+</label>
+
+<input
+  data-state="response"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Signal ID
+</label>
+
+<input
+  data-state="signalId"
+/>
+
+</div>
+
+</div>
+
+<div class="group">
+
+<h3>
+  Design system
+</h3>
+
+<div class="two">
+
+<div class="field">
+
+<label>
+  Accent
+</label>
+
+<input
+  type="color"
+  data-state="accent"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Signal
+</label>
+
+<input
+  type="color"
+  data-state="signal"
+/>
+
+</div>
+
+</div>
+
+<div class="field">
+
+<label>
+  Densitate
+</label>
+
+<select data-state="density">
+
+<option value="airy">
+  Airy
+</option>
+
+<option value="balanced">
+  Balanced
+</option>
+
+<option value="compact">
+  Compact
+</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+  Dimensiune text
+  <span id="fontScaleLabel">
+    100%
+  </span>
+</label>
+
+<input
+  type="range"
+  min="85"
+  max="120"
+  data-state="fontScale"
+/>
+
+</div>
+
+</div>
+
+<div class="group">
+
+<h3>
+  Call to action
+</h3>
+
+<div class="field">
+
+<label>
+  CTA principal
+</label>
+
+<input
+  data-state="ctaLabel"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Link CTA
+</label>
+
+<input
+  data-state="ctaUrl"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  CTA secundar
+</label>
+
+<input
+  data-state="cta2Label"
+/>
+
+</div>
+
+<div class="field">
+
+<label>
+  Link secundar
+</label>
+
+<input
+  data-state="cta2Url"
+/>
+
+</div>
+
+</div>
+
+<div class="group">
+
+<h3>
+  Compatibility
+</h3>
+
+<label class="switch-row">
+
+<span>
+  Email-safe mode
+</span>
+
+<input
+  type="checkbox"
+  data-state="emailSafe"
+/>
+
+</label>
+
+<label class="switch-row">
+
+<span>
+  Outlook mode
+</span>
+
+<input
+  type="checkbox"
+  data-state="outlookSafe"
+/>
+
+</label>
+
+<label class="switch-row">
+
+<span>
+  Debug table borders
+</span>
+
+<input
+  type="checkbox"
+  data-state="debug"
+/>
+
+</label>
+
+<label class="switch-row">
+
+<span>
+  Reduced motion
+</span>
+
+<input
+  type="checkbox"
+  data-state="reducedMotion"
+/>
+
+</label>
+
+</div>
+
+</aside>
+
+<!-- ======================================================
+     PREVIEW
+======================================================= -->
+
+<section>
+
+<div class="preview-toolbar panel">
+
+  <div class="preview-tools">
+
+    <button
+      class="active"
+      data-client="gmail"
+      type="button"
+    >
+      Gmail
+    </button>
+
+    <button
+      data-client="outlook"
+      type="button"
+    >
+      Outlook
+    </button>
+
+    <button
+      data-client="apple"
+      type="button"
+    >
+      Apple Mail
+    </button>
+
+  </div>
+
+  <div class="preview-tools">
+
+    <button
+      data-width="desktop"
+      class="active"
+      type="button"
+    >
+      Desktop
+    </button>
+
+    <button
+      data-width="mobile"
+      type="button"
+    >
+      375
+    </button>
+
+    <button
+      data-width="narrow"
+      type="button"
+    >
+      320
+    </button>
+
+    <button
+      id="emailThemeBtn"
+      type="button"
+    >
+      Email dark
+    </button>
+
+  </div>
+
+</div>
+
+<div
+  class="mail-shell"
+  id="mailShell"
+>
+
+<div class="mail-head">
+
+  <div class="dots">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div
+    class="client-name"
+    id="clientName"
+  >
+    Gmail preview
+  </div>
+
+  <div class="eyebrow">
+
+    <span class="live-dot"></span>
+
+    LIVE
+
+  </div>
+
+</div>
+
+<div class="mail-body">
+
+<div class="email-preview">
+
+  <div class="fake-line"></div>
+  <div class="fake-line"></div>
+  <div class="fake-line"></div>
+
+  <div
+    class="signature-host"
+    id="signatureHost"
+  ></div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="anatomy-grid">
+
+<div class="anatomy-item">
+<strong>Identity</strong>
+<span>Nume + rol</span>
+</div>
+
+<div class="anatomy-item">
+<strong>Signal</strong>
+<span>Status</span>
+</div>
+
+<div class="anatomy-item">
+<strong>Contact</strong>
+<span>Linkuri</span>
+</div>
+
+<div class="anatomy-item">
+<strong>Action</strong>
+<span>CTA</span>
+</div>
+
+<div class="anatomy-item">
+<strong>Verify</strong>
+<span>Signal ID</span>
+</div>
+
+</div>
+
+<!-- FEATURED WORK -->
+
+<div class="featured-work panel">
+
+<h2>
+  Featured work
+</h2>
+
+<p>
+  Aceste proiecte apar doar în prezentarea CodePen,
+  nu în semnătura email exportată.
+</p>
+
+<div class="project-grid">
+
+<a
+  class="project-card"
+  href="https://laurandreea10.github.io/Alpis-Fusion-CRM/"
+  target="_blank"
+  rel="noopener"
+>
+
+<small>
+  CRM
+</small>
+
+<strong>
+  Alpis Fusion CRM
+</strong>
+
+<span>
+  Dashboard și ecosistem CRM modular.
+</span>
+
+</a>
+
+<a
+  class="project-card"
+  href="https://laurandreea10.github.io/ClientFlow-PRO/login"
+  target="_blank"
+  rel="noopener"
+>
+
+<small>
+  SaaS
+</small>
+
+<strong>
+  ClientFlow PRO
+</strong>
+
+<span>
+  CRM pentru organizarea fluxurilor cu clienții.
+</span>
+
+</a>
+
+<a
+  class="project-card"
+  href="https://laurandreea10.github.io/codepen-portfolio/"
+  target="_blank"
+  rel="noopener"
+>
+
+<small>
+  Portfolio
+</small>
+
+<strong>
+  Laura Andreea
+</strong>
+
+<span>
+  Proiecte, challenge-uri și experimente front-end.
+</span>
+
+</a>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ======================================================
+     HEALTH INSPECTOR
+======================================================= -->
+
+<aside class="inspector panel">
+
+<h3>
+  Signature health
+</h3>
+
+<div
+  class="score"
+  id="score"
+  style="--score:95"
+>
+
+<div class="score-inner">
+
+<strong id="scoreValue">
+  95
+</strong>
+
+<small>
+  DEPLOY READY
+</small>
+
+</div>
+
+</div>
+
+<div id="metrics"></div>
+
+<div
+  class="audit"
+  id="audit"
+></div>
+
+</aside>
+
+</div>
+
+</main>
+
+<!-- ======================================================
+     TEMPLATES
+======================================================= -->
+
+<section
+  class="tab-page"
+  id="page-templates"
+>
+
+<div class="templates-page panel">
+
+<div class="templates-intro">
+
+<h2>
+  Signature gallery
+</h2>
+
+<p>
+  LaurAi este presetul principal. Celelalte variante schimbă
+  direcția vizuală fără să elimine datele tale profesionale.
+</p>
+
+</div>
+
+<div
+  class="template-grid"
+  id="templateGrid"
+></div>
+
+</div>
+
+</section>
+
+<!-- ======================================================
+     TEST
+======================================================= -->
+
+<section
+  class="tab-page"
+  id="page-test"
+>
+
+<div class="test-grid">
+
+<article class="test-card panel">
+
+<h2>
+  Client compatibility
+</h2>
+
+<table class="client-matrix">
+
+<thead>
+
+<tr>
+<th>Client</th>
+<th>Tables</th>
+<th>Links</th>
+<th>Dark</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>Gmail</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+</tr>
+
+<tr>
+<td>Outlook</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+<td class="warn">△</td>
+</tr>
+
+<tr>
+<td>Apple Mail</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+</tr>
+
+<tr>
+<td>Yahoo</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+<td class="warn">△</td>
+</tr>
+
+<tr>
+<td>Thunderbird</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+<td class="pass">✓</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</article>
+
+<article class="test-card panel">
+
+<h2>
+  Live diagnostics
+</h2>
+
+<div
+  class="audit"
+  id="diagnostics"
+></div>
+
+</article>
+
+</div>
+
+<!-- A/B -->
+
+<div class="ab-section panel">
+
+<h2>
+  A/B Signature Lab
+</h2>
+
+<p>
+  Compară semnătura completă cu o variantă mai compactă,
+  optimizată pentru conversații frecvente.
+</p>
+
+<div class="ab-grid">
+
+<div>
+
+<div class="ab-label">
+  Variant A · LaurAi Full
+</div>
+
+<div
+  class="ab-card"
+  id="variantA"
+></div>
+
+</div>
+
+<div>
+
+<div class="ab-label">
+  Variant B · LaurAi Compact
+</div>
+
+<div
+  class="ab-card"
+  id="variantB"
+></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- IMPORT -->
+
+<div class="import-box panel">
+
+<h2>
+  Importă o semnătură existentă
+</h2>
+
+<p>
+  Lipește HTML-ul unei semnături pentru a verifica rapid
+  dacă folosește structuri compatibile cu emailurile.
+</p>
+
+<textarea
+  id="importHtml"
+  placeholder="<table>...</table>"
+></textarea>
+
+<div
+  class="actions"
+  style="
+    justify-content:flex-start;
+    margin-top:10px
+  "
+>
+
+<button
+  class="btn"
+  id="inspectImportBtn"
+  type="button"
+>
+  Inspectează
+</button>
+
+<button
+  class="btn primary"
+  id="convertImportBtn"
+  type="button"
+>
+  Convertește în LaurAi
+</button>
+
+</div>
+
+<div
+  id="importResult"
+  class="audit"
+></div>
+
+</div>
+
+</section>
+
+<!-- ======================================================
+     EXPORT
+======================================================= -->
+
+<section
+  class="tab-page"
+  id="page-export"
+>
+
+<div class="export-grid">
+
+<aside class="export-sidebar panel">
+
+<button
+  class="export-option active"
+  data-export="html"
+  type="button"
+>
+  HTML signature
+</button>
+
+<button
+  class="export-option"
+  data-export="plain"
+  type="button"
+>
+  Plain text
+</button>
+
+<button
+  class="export-option"
+  data-export="json"
+  type="button"
+>
+  JSON preset
+</button>
+
+<button
+  class="export-option"
+  data-export="vcard"
+  type="button"
+>
+  vCard
+</button>
+
+<button
+  class="export-option"
+  data-export="utm"
+  type="button"
+>
+  UTM links
+</button>
+
+<button
+  class="export-option"
+  data-export="share"
+  type="button"
+>
+  Share preset
+</button>
+
+<hr
+  style="
+    border:0;
+    border-top:1px solid var(--border);
+    margin:14px 0
+  "
+/>
+
+<button
+  class="btn primary"
+  style="width:100%"
+  id="copyExportBtn"
+  type="button"
+>
+  Copiază
+</button>
+
+<button
+  class="btn"
+  style="
+    width:100%;
+    margin-top:7px
+  "
+  id="downloadExportBtn"
+  type="button"
+>
+  Descarcă
+</button>
+
+</aside>
+
+<div
+  class="code"
+  id="exportCode"
+></div>
+
+</div>
+
+<div class="export-extra panel">
+
+<div>
+
+<h2
+  style="
+    margin:0 0 7px;
+    font-size:14px
+  "
+>
+  Contact code
+</h2>
+
+<div
+  class="qr"
+  id="qr"
+  aria-label="Contact code decorative"
+></div>
+
+</div>
+
+<div>
+
+<h2
+  style="
+    margin:0 0 7px;
+    font-size:14px
+  "
+>
+  Export information
+</h2>
+
+<p
+  style="
+    margin:0;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.6
+  "
+>
+  Semnătura exportată folosește tabele HTML, stiluri inline,
+  fonturi system-safe și nu depinde de JavaScript.
+  Codul vizual din stânga este doar parte din prezentarea
+  CodePen și nu este introdus în semnătura finală.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<div
+  class="toast"
+  id="toast"
+  role="status"
+  aria-live="polite"
+></div>
+
+<script>
+/* =========================================================
+   LAURAI · SIGNAL ORBIT
+========================================================= */
+
+const $ = (selector) =>
+  document.querySelector(selector);
+
+const $$ = (selector) =>
+  [...document.querySelectorAll(selector)];
+
+
+/* =========================================================
+   DEFAULT PERSONAL DATA
+========================================================= */
+
+const defaults = {
+  name:
+    "Laura Andreea",
+
+  role:
+    "Front-end CRM & Dashboard Developer",
+
+  company:
+    "LaurAi",
+
+  department:
+    "CRM · Marketing · Front-end",
+
+  tagline:
+    "Interfețe care transformă procese complicate în fluxuri clare.",
+
+  location:
+    "Iași · România · EEST",
+
+  phone:
+    "",
+
+  email:
+    "andreealaurap@gmail.com",
+
+  website:
+    "https://laurandreea10.github.io/codepen-portfolio/",
+
+  linkedin:
+    "https://www.linkedin.com/in/laura-andreea-p-8b230014b/",
+
+  github:
+    "https://github.com/LaurAndreea10",
+
+  codepen:
+    "https://codepen.io/Laura-Andreea-the-typescripter",
+
+  status:
+    "projects",
+
+  response:
+    "Disponibilă pentru proiecte · RO / EN",
+
+  signalId:
+    "LAURAI-2026",
+
+  accent:
+    "#8b7cff",
+
+  signal:
+    "#75eac5",
+
+  density:
+    "balanced",
+
+  fontScale:
+    100,
+
+  ctaLabel:
+    "VEZI PORTOFOLIUL",
+
+  ctaUrl:
+    "https://laurandreea10.github.io/codepen-portfolio/",
+
+  cta2Label:
+    "CODEPEN",
+
+  cta2Url:
+    "https://codepen.io/Laura-Andreea-the-typescripter",
+
+  outlookSafe:
+    true,
+
+  emailSafe:
+    true,
+
+  debug:
+    false,
+
+  reducedMotion:
+    false,
+
+  template:
+    "laurai",
+
+  language:
+    "ro",
+
+  uiTheme:
+    "dark",
+
+  contrast:
+    false
+};
+
+
+/* =========================================================
+   TEMPLATES
+========================================================= */
+
+const templates = {
+
+  laurai: {
+    title:
+      "LaurAi",
+
+    tag:
+      "Default",
+
+    description:
+      "CRM, marketing-tech și front-end într-o identitate profesională proprie.",
+
+    accent:
+      "#8b7cff",
+
+    signal:
+      "#75eac5"
+  },
+
+  orbit: {
+    title:
+      "Signal Orbit",
+
+    tag:
+      "Flagship",
+
+    description:
+      "Identitate futuristă cu accent cosmic și status vizual.",
+
+    accent:
+      "#8b7cff",
+
+    signal:
+      "#36cfa3"
+  },
+
+  moon: {
+    title:
+      "MoonMail",
+
+    tag:
+      "Cosmic",
+
+    description:
+      "Violet profund, ton premium și detalii orbitale.",
+
+    accent:
+      "#765eea",
+
+    signal:
+      "#c9b4ff"
+  },
+
+  alert: {
+    title:
+      "Email Alerts",
+
+    tag:
+      "Signal",
+
+    description:
+      "Status și notificări ca element central al identității.",
+
+    accent:
+      "#ff667d",
+
+    signal:
+      "#ffc35e"
+  },
+
+  corporate: {
+    title:
+      "Corporate Clean",
+
+    tag:
+      "Business",
+
+    description:
+      "Design conservator și foarte ușor de folosit profesional.",
+
+    accent:
+      "#275eb7",
+
+    signal:
+      "#49a083"
+  },
+
+  minimal: {
+    title:
+      "Minimal",
+
+    tag:
+      "Clean",
+
+    description:
+      "Mai puțină ornamentație și maximum de claritate.",
+
+    accent:
+      "#292929",
+
+    signal:
+      "#777777"
+  },
+
+  executive: {
+    title:
+      "Executive",
+
+    tag:
+      "Premium",
+
+    description:
+      "Ton discret, sobru și orientat spre prezentare profesională.",
+
+    accent:
+      "#96723a",
+
+    signal:
+      "#bba16e"
+  },
+
+  terminal: {
+    title:
+      "Terminal",
+
+    tag:
+      "Developer",
+
+    description:
+      "Identitate tehnică inspirată de console și development.",
+
+    accent:
+      "#1dab74",
+
+    signal:
+      "#71e8b2"
+  },
+
+  creator: {
+    title:
+      "Creator",
+
+    tag:
+      "Portfolio",
+
+    description:
+      "Variantă orientată spre CodePen, GitHub și proiecte creative.",
+
+    accent:
+      "#d65bb8",
+
+    signal:
+      "#7d87ff"
+  }
+};
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+const statuses = {
+
+  available: [
+    "Available · Signal online",
+    "#36cfa3"
+  ],
+
+  focus: [
+    "Focus mode · Reply later",
+    "#ffbf66"
+  ],
+
+  projects: [
+    "Open for projects",
+    "#8b7cff"
+  ],
+
+  busy: [
+    "Busy · Limited replies",
+    "#ff7583"
+  ],
+
+  vacation: [
+    "Vacation mode · Away",
+    "#66aef7"
+  ],
+
+  offline: [
+    "Offline",
+    "#979ba5"
+  ]
+
+};
+
+
+/* =========================================================
+   TRANSLATIONS
+========================================================= */
+
+const translations = {
+
+  ro: {
+    hero:
+      "Construiesc interfețe CRM și dashboard-uri care transformă procese complicate în fluxuri clare, combinând experiența din CRM și marketing cu front-end development.",
+
+    copy:
+      "Copiază semnătura",
+
+    copied:
+      "Semnătura HTML a fost copiată ✓"
+  },
+
+  en: {
+    hero:
+      "I build CRM interfaces and dashboards that turn complex processes into clear flows, combining CRM and marketing experience with front-end development.",
+
+    copy:
+      "Copy signature",
+
+    copied:
+      "Signature HTML copied ✓"
+  }
+
+};
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+function loadState() {
+
+  try {
+
+    const raw =
+      localStorage.getItem(
+        "laurai-signal-orbit"
+      );
+
+    if (!raw) {
+      return {
+        ...defaults
+      };
+    }
+
+    return {
+      ...defaults,
+      ...JSON.parse(raw)
+    };
+
+  } catch {
+
+    return {
+      ...defaults
+    };
+
+  }
+
+}
+
+
+let state =
+  loadState();
+
+let history = [];
+let future = [];
+
+let exportMode =
+  "html";
+
+
+function saveState() {
+
+  localStorage.setItem(
+    "laurai-signal-orbit",
+    JSON.stringify(state)
+  );
+
+}
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function escapeHtml(value = "") {
+
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+}
+
+
+function normalizeUrl(value = "") {
+
+  const clean =
+    String(value).trim();
+
+  if (!clean) {
+    return "";
+  }
+
+  if (
+    /^(https?:|mailto:|tel:)/i
+      .test(clean)
+  ) {
+    return clean;
+  }
+
+  return `https://${clean}`;
+
+}
+
+
+function displayUrl(value = "") {
+
+  return String(value)
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/$/, "");
+
+}
+
+
+function cleanPhone(value = "") {
+
+  return value
+    .replace(/[^\d+]/g, "");
+
+}
+
+
+function validEmail(value = "") {
+
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    .test(value);
+
+}
+
+
+function toast(message) {
+
+  const el =
+    $("#toast");
+
+  el.textContent =
+    message;
+
+  el.classList.add(
+    "show"
+  );
+
+  clearTimeout(
+    toast.timer
+  );
+
+  toast.timer =
+    setTimeout(
+      () => {
+        el.classList.remove(
+          "show"
+        );
+      },
+      2200
+    );
+
+}
+
+
+function snapshot() {
+
+  history.push(
+    JSON.stringify(state)
+  );
+
+  if (
+    history.length > 50
+  ) {
+    history.shift();
+  }
+
+  future = [];
+
+}
+
+
+/* =========================================================
+   SIGNATURE GENERATOR
+========================================================= */
+
+function densitySpacing(
+  source = state
+) {
+
+  if (
+    source.density ===
+    "airy"
+  ) {
+    return 14;
+  }
+
+  if (
+    source.density ===
+    "compact"
+  ) {
+    return 6;
+  }
+
+  return 10;
+
+}
+
+
+function contactRow(
+  label,
+  text,
+  href,
+  source
+) {
+
+  if (!text) {
+    return "";
+  }
+
+  return `
+<tr>
+
+<td
+  width="29"
+  valign="top"
+  style="
+    width:29px;
+    padding-bottom:2px;
+    color:${source.accent};
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:bold;
+  "
+>
+${escapeHtml(label)}
+</td>
+
+<td
+  valign="top"
+  style="
+    padding-bottom:2px;
+  "
+>
+
+<a
+  href="${escapeHtml(href)}"
+  style="
+    color:#36384a;
+    font-family:Arial,Helvetica,sans-serif;
+    text-decoration:none;
+  "
+>
+${escapeHtml(text)}
+</a>
+
+</td>
+
+</tr>
+`;
+
+}
+
+
+function buildSignature(
+  source = state,
+  simplified = false
+) {
+
+  const status =
+    statuses[source.status] ||
+    statuses.projects;
+
+  const scale =
+    Number(
+      source.fontScale
+    ) / 100;
+
+  const nameSize =
+    Math.round(
+      22 * scale
+    );
+
+  const contactSize =
+    Math.round(
+      12 * scale
+    );
+
+
+  const secondaryCTA =
+    simplified
+      ? ""
+      : `
+<td width="8">
+&nbsp;
+</td>
+
+<td
+  style="
+    border:1px solid #ddd9ef;
+    border-radius:7px;
+  "
+>
+
+<a
+  href="${escapeHtml(
+    normalizeUrl(
+      source.cta2Url
+    )
+  )}"
+  style="
+    display:inline-block;
+    padding:6px 10px;
+    color:${source.accent};
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:10px;
+    line-height:14px;
+    font-weight:bold;
+    text-decoration:none;
+  "
+>
+${escapeHtml(
+  source.cta2Label
+)}
+</a>
+
+</td>
+`;
+
+
+  const extraSocials =
+    simplified
+      ? ""
+      :
+        contactRow(
+          "L",
+          displayUrl(
+            source.linkedin
+          ),
+          normalizeUrl(
+            source.linkedin
+          ),
+          source
+        ) +
+        contactRow(
+          "G",
+          displayUrl(
+            source.github
+          ),
+          normalizeUrl(
+            source.github
+          ),
+          source
+        ) +
+        contactRow(
+          "C",
+          displayUrl(
+            source.codepen
+          ),
+          normalizeUrl(
+            source.codepen
+          ),
+          source
+        );
+
+
+  return `
+<table
+  role="presentation"
+  border="0"
+  cellpadding="0"
+  cellspacing="0"
+  width="100%"
+  style="
+    width:100%;
+    max-width:560px;
+    border-collapse:collapse;
+    font-family:Arial,Helvetica,sans-serif;
+  "
+>
+
+<tr>
+
+<td
+  width="8"
+  style="
+    width:8px;
+    min-width:8px;
+    border-radius:8px;
+    background:${source.accent};
+    font-size:0;
+    line-height:0;
+  "
+>
+&nbsp;
+</td>
+
+<td
+  width="16"
+  style="
+    width:16px;
+  "
+>
+&nbsp;
+</td>
+
+<td>
+
+<table
+  role="presentation"
+  border="0"
+  cellpadding="0"
+  cellspacing="0"
+>
+
+<tr>
+
+<td
+  width="8"
+  height="8"
+  style="
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:${status[1]};
+    font-size:0;
+    line-height:0;
+  "
+>
+&nbsp;
+</td>
+
+<td
+  style="
+    padding-left:7px;
+    color:#69708b;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:10px;
+    line-height:14px;
+    font-weight:bold;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+  "
+>
+${escapeHtml(
+  status[0]
+)}
+</td>
+
+</tr>
+
+</table>
+
+<div
+  style="
+    padding-top:${densitySpacing(source)}px;
+    color:#151525;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:${nameSize}px;
+    line-height:${nameSize + 5}px;
+    font-weight:bold;
+  "
+>
+${escapeHtml(
+  source.name
+)}
+</div>
+
+<div
+  style="
+    padding-top:3px;
+    color:#555b75;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:${contactSize}px;
+    line-height:${contactSize + 6}px;
+  "
+>
+
+${escapeHtml(
+  source.role
+)}
+
+<span
+  style="
+    color:${source.accent};
+  "
+>
+&nbsp;✦&nbsp;
+</span>
+
+${escapeHtml(
+  source.company
+)}
+
+${
+  source.department
+    ? ` · ${escapeHtml(
+        source.department
+      )}`
+    : ""
+}
+
+</div>
+
+${
+  !simplified &&
+  source.tagline
+    ? `
+<div
+  style="
+    padding-top:5px;
+    color:#8b8e9f;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:10px;
+    line-height:15px;
+  "
+>
+${escapeHtml(
+  source.tagline
+)}
+</div>
+`
+    : ""
+}
+
+<table
+  role="presentation"
+  width="100%"
+  border="0"
+  cellpadding="0"
+  cellspacing="0"
+  style="
+    width:100%;
+    max-width:430px;
+    margin-top:12px;
+    margin-bottom:12px;
+  "
+>
+
+<tr>
+
+<td
+  height="1"
+  style="
+    height:1px;
+    background:#e4e3ec;
+    font-size:0;
+    line-height:0;
+  "
+>
+&nbsp;
+</td>
+
+</tr>
+
+</table>
+
+<table
+  role="presentation"
+  border="0"
+  cellpadding="0"
+  cellspacing="0"
+  style="
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:${contactSize}px;
+    line-height:${contactSize + 8}px;
+  "
+>
+
+${contactRow(
+  "P",
+  source.phone,
+  `tel:${cleanPhone(
+    source.phone
+  )}`,
+  source
+)}
+
+${contactRow(
+  "E",
+  source.email,
+  `mailto:${source.email}`,
+  source
+)}
+
+${contactRow(
+  "W",
+  displayUrl(
+    source.website
+  ),
+  normalizeUrl(
+    source.website
+  ),
+  source
+)}
+
+${extraSocials}
+
+</table>
+
+${
+  !simplified &&
+  source.location
+    ? `
+<div
+  style="
+    padding-top:7px;
+    color:#888c9e;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:10px;
+    line-height:15px;
+  "
+>
+
+${escapeHtml(
+  source.location
+)}
+
+${
+  source.response
+    ? ` · ${escapeHtml(
+        source.response
+      )}`
+    : ""
+}
+
+</div>
+`
+    : ""
+}
+
+<table
+  role="presentation"
+  border="0"
+  cellpadding="0"
+  cellspacing="0"
+  style="
+    margin-top:14px;
+  "
+>
+
+<tr>
+
+<td
+  style="
+    border-radius:7px;
+    background:#17182a;
+  "
+>
+
+<a
+  href="${escapeHtml(
+    normalizeUrl(
+      source.ctaUrl
+    )
+  )}"
+  style="
+    display:inline-block;
+    padding:7px 11px;
+    color:#ffffff;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:10px;
+    line-height:14px;
+    font-weight:bold;
+    text-decoration:none;
+  "
+>
+
+${escapeHtml(
+  source.ctaLabel
+)}
+
+&nbsp;↗
+
+</a>
+
+</td>
+
+${secondaryCTA}
+
+</tr>
+
+</table>
+
+<div
+  style="
+    padding-top:13px;
+    color:#999cab;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:9px;
+    line-height:14px;
+    letter-spacing:.4px;
+  "
+>
+
+SIGNAL ID&nbsp;
+
+<strong
+  style="
+    color:${source.accent};
+  "
+>
+${escapeHtml(
+  source.signalId
+)}
+</strong>
+
+${
+  simplified
+    ? ""
+    : "&nbsp;·&nbsp;TRANSMISSION VERIFIED"
+}
+
+</div>
+
+</td>
+
+</tr>
+
+</table>
+`.trim();
+
+}
+
+
+/* =========================================================
+   PLAIN TEXT
+========================================================= */
+
+function buildPlainText() {
+
+  return [
+    state.name,
+    `${state.role} · ${state.company}`,
+    state.department,
+    state.tagline,
+    "",
+    state.phone,
+    state.email,
+    state.website,
+    state.linkedin,
+    state.github,
+    state.codepen,
+    "",
+    state.location,
+    state.response,
+    "",
+    `Signal ID: ${state.signalId}`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+}
+
+
+/* =========================================================
+   VCARD
+========================================================= */
+
+function buildVcard() {
+
+  return [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${state.name}`,
+    `ORG:${state.company}`,
+    `TITLE:${state.role}`,
+    state.phone
+      ? `TEL:${cleanPhone(
+          state.phone
+        )}`
+      : "",
+    `EMAIL:${state.email}`,
+    `URL:${state.website}`,
+    `NOTE:${state.tagline}`,
+    "END:VCARD"
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+}
+
+
+/* =========================================================
+   UTM
+========================================================= */
+
+function withUTM(
+  original,
+  content
+) {
+
+  if (!original) {
+    return "";
+  }
+
+  const separator =
+    original.includes("?")
+      ? "&"
+      : "?";
+
+  return (
+    original +
+    separator +
+    "utm_source=email" +
+    "&utm_medium=signature" +
+    "&utm_campaign=laurai_signature" +
+    "&utm_content=" +
+    encodeURIComponent(
+      content
+    )
+  );
+
+}
+
+
+/* =========================================================
+   AUDIT
+========================================================= */
+
+function calculateAudit() {
+
+  let accessibility =
+    100;
+
+  let compatibility =
+    100;
+
+  let clarity =
+    100;
+
+  let compactness =
+    100;
+
+  const findings = [];
+
+
+  if (
+    !state.name ||
+    !state.role
+  ) {
+
+    clarity -= 25;
+
+    findings.push([
+      "bad",
+      "Identitatea profesională este incompletă."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Numele și rolul profesional au ierarhie clară."
+    ]);
+
+  }
+
+
+  if (
+    !validEmail(
+      state.email
+    )
+  ) {
+
+    accessibility -= 14;
+    clarity -= 8;
+
+    findings.push([
+      "bad",
+      "Adresa de email nu este validă."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Adresa de email este validă."
+    ]);
+
+  }
+
+
+  const links = [
+    state.website,
+    state.linkedin,
+    state.github,
+    state.codepen,
+    state.ctaUrl,
+    state.cta2Url
+  ].filter(Boolean).length;
+
+
+  if (
+    links > 6
+  ) {
+
+    compactness -= 18;
+
+    findings.push([
+      "warn",
+      "Numărul de linkuri este ridicat."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Numărul de linkuri rămâne controlat."
+    ]);
+
+  }
+
+
+  if (
+    Number(
+      state.fontScale
+    ) < 90
+  ) {
+
+    accessibility -= 18;
+
+    findings.push([
+      "warn",
+      "Textul poate deveni prea mic."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Dimensiunea textului susține lizibilitatea."
+    ]);
+
+  }
+
+
+  if (
+    !state.emailSafe
+  ) {
+
+    compatibility -= 25;
+
+    findings.push([
+      "warn",
+      "Email-safe mode este dezactivat."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Email-safe mode este activ."
+    ]);
+
+  }
+
+
+  if (
+    !state.outlookSafe
+  ) {
+
+    compatibility -= 14;
+
+    findings.push([
+      "warn",
+      "Compatibilitatea Outlook este dezactivată."
+    ]);
+
+  } else {
+
+    findings.push([
+      "good",
+      "Layout-ul bazat pe tabele favorizează Outlook."
+    ]);
+
+  }
+
+
+  if (
+    state.tagline.length >
+    90
+  ) {
+
+    compactness -= 12;
+
+    findings.push([
+      "warn",
+      "Tagline-ul este destul de lung."
+    ]);
+
+  }
+
+
+  const score =
+    Math.round(
+      (
+        accessibility +
+        compatibility +
+        clarity +
+        compactness
+      ) / 4
+    );
+
+
+  return {
+    accessibility,
+    compatibility,
+    clarity,
+    compactness,
+    score,
+    findings
+  };
+
+}
+
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+function render() {
+
+  document.body.classList.toggle(
+    "light",
+    state.uiTheme ===
+    "light"
+  );
+
+  document.body.classList.toggle(
+    "high-contrast",
+    state.contrast
+  );
+
+  document.body.classList.toggle(
+    "reduced-motion",
+    state.reducedMotion
+  );
+
+
+  $("#signatureHost")
+    .innerHTML =
+    buildSignature();
+
+
+  $("#signatureHost")
+    .classList.toggle(
+      "debug",
+      state.debug
+    );
+
+
+  $("#fontScaleLabel")
+    .textContent =
+    `${state.fontScale}%`;
+
+
+  $("#heroText")
+    .textContent =
+    translations[
+      state.language
+    ].hero;
+
+
+  $("#copySignatureBtn")
+    .textContent =
+    translations[
+      state.language
+    ].copy;
+
+
+  $("#languageBtn")
+    .textContent =
+    state.language ===
+    "ro"
+      ? "EN"
+      : "RO";
+
+
+  renderAudit();
+  renderAB();
+  renderExport();
+  renderQR();
+
+  saveState();
+
+}
+
+
+/* =========================================================
+   AUDIT RENDER
+========================================================= */
+
+function renderAudit() {
+
+  const data =
+    calculateAudit();
+
+
+  $("#score")
+    .style
+    .setProperty(
+      "--score",
+      data.score
+    );
+
+
+  $("#scoreValue")
+    .textContent =
+    data.score;
+
+
+  const metrics = [
+    [
+      "Accessibility",
+      data.accessibility
+    ],
+
+    [
+      "Compatibility",
+      data.compatibility
+    ],
+
+    [
+      "Brand clarity",
+      data.clarity
+    ],
+
+    [
+      "Compactness",
+      data.compactness
+    ]
+  ];
+
+
+  $("#metrics")
+    .innerHTML =
+    metrics
+      .map(
+        ([name, value]) => `
+<div class="metric">
+
+<div class="metric-row">
+
+<span>
+${name}
+</span>
+
+<strong>
+${value}
+</strong>
+
+</div>
+
+<div class="metric-bar">
+
+<div
+  class="metric-fill"
+  style="
+    width:${value}%
+  "
+></div>
+
+</div>
+
+</div>
+`
+      )
+      .join("");
+
+
+  const findingsHtml =
+    data.findings
+      .map(
+        ([type, text]) => `
+<div class="audit-item ${type}">
+
+<b>
+${
+  type === "good"
+    ? "✓"
+    : type === "warn"
+    ? "!"
+    : "×"
+}
+</b>
+
+<div>
+${escapeHtml(text)}
+</div>
+
+</div>
+`
+      )
+      .join("");
+
+
+  $("#audit")
+    .innerHTML =
+    findingsHtml;
+
+
+  $("#diagnostics")
+    .innerHTML =
+    findingsHtml;
+
+}
+
+
+/* =========================================================
+   A/B
+========================================================= */
+
+function renderAB() {
+
+  $("#variantA")
+    .innerHTML =
+    buildSignature(
+      state,
+      false
+    );
+
+
+  const compact = {
+    ...state,
+
+    density:
+      "compact",
+
+    tagline:
+      "",
+
+    department:
+      "",
+
+    response:
+      "",
+
+    fontScale:
+      Math.max(
+        95,
+        Number(
+          state.fontScale
+        )
+      )
+  };
+
+
+  $("#variantB")
+    .innerHTML =
+    buildSignature(
+      compact,
+      true
+    );
+
+}
+
+
+/* =========================================================
+   TEMPLATES
+========================================================= */
+
+function renderTemplates() {
+
+  $("#templateGrid")
+    .innerHTML =
+    Object.entries(
+      templates
+    )
+      .map(
+        ([id, template]) => `
+<article
+  class="
+    template-card
+    ${
+      state.template === id
+        ? "active"
+        : ""
+    }
+  "
+  data-template="${id}"
+>
+
+<div
+  class="template-color"
+  style="
+    background:
+      linear-gradient(
+        90deg,
+        ${template.accent},
+        ${template.signal}
+      )
+  "
+></div>
+
+<span class="template-tag">
+${escapeHtml(
+  template.tag
+)}
+</span>
+
+<h3>
+${escapeHtml(
+  template.title
+)}
+</h3>
+
+<p>
+${escapeHtml(
+  template.description
+)}
+</p>
+
+</article>
+`
+      )
+      .join("");
+
+
+  $$(
+    "[data-template]"
+  ).forEach(card => {
+
+    card.addEventListener(
+      "click",
+      () => {
+
+        snapshot();
+
+        const id =
+          card.dataset.template;
+
+        const template =
+          templates[id];
+
+        state.template =
+          id;
+
+        state.accent =
+          template.accent;
+
+        state.signal =
+          template.signal;
+
+        syncInputs();
+        renderTemplates();
+        render();
+
+        switchPage(
+          "build"
+        );
+
+      }
+    );
+
+  });
+
+}
+
+
+/* =========================================================
+   EXPORT
+========================================================= */
+
+function getExportValue() {
+
+  if (
+    exportMode ===
+    "html"
+  ) {
+    return buildSignature();
+  }
+
+
+  if (
+    exportMode ===
+    "plain"
+  ) {
+    return buildPlainText();
+  }
+
+
+  if (
+    exportMode ===
+    "json"
+  ) {
+    return JSON.stringify(
+      state,
+      null,
+      2
+    );
+  }
+
+
+  if (
+    exportMode ===
+    "vcard"
+  ) {
+    return buildVcard();
+  }
+
+
+  if (
+    exportMode ===
+    "utm"
+  ) {
+
+    return [
+      "PORTFOLIO CTA",
+      withUTM(
+        state.ctaUrl,
+        "portfolio_cta"
+      ),
+      "",
+      "CODEPEN CTA",
+      withUTM(
+        state.cta2Url,
+        "codepen_cta"
+      ),
+      "",
+      "WEBSITE",
+      withUTM(
+        state.website,
+        "website"
+      )
+    ].join("\n");
+
+  }
+
+
+  if (
+    exportMode ===
+    "share"
+  ) {
+
+    try {
+
+      const encoded =
+        btoa(
+          unescape(
+            encodeURIComponent(
+              JSON.stringify(
+                state
+              )
+            )
+          )
+        );
+
+      return (
+        location.origin +
+        location.pathname +
+        "#preset=" +
+        encoded
+      );
+
+    } catch {
+
+      return "Share preset unavailable.";
+
+    }
+
+  }
+
+
+  return "";
+
+}
+
+
+function renderExport() {
+
+  $("#exportCode")
+    .textContent =
+    getExportValue();
+
+}
+
+
+/* =========================================================
+   QR STYLE
+========================================================= */
+
+function renderQR() {
+
+  const seed =
+    [
+      state.name,
+      state.email,
+      state.website
+    ].join("|");
+
+
+  let value =
+    0;
+
+
+  for (
+    let i = 0;
+    i < seed.length;
+    i++
+  ) {
+
+    value =
+      (
+        value * 31 +
+        seed.charCodeAt(i)
+      ) >>> 0;
+
+  }
+
+
+  let html =
+    "";
+
+
+  for (
+    let i = 0;
+    i < 169;
+    i++
+  ) {
+
+    value =
+      (
+        value *
+        1664525 +
+        1013904223
+      ) >>> 0;
+
+
+    const on =
+      value % 3 !== 0;
+
+
+    html += `
+<span
+  class="${on ? "on" : ""}"
+></span>
+`;
+
+  }
+
+
+  $("#qr")
+    .innerHTML =
+    html;
+
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+function syncInputs() {
+
+  $$(
+    "[data-state]"
+  ).forEach(input => {
+
+    const key =
+      input.dataset.state;
+
+
+    if (
+      input.type ===
+      "checkbox"
+    ) {
+
+      input.checked =
+        !!state[key];
+
+    } else {
+
+      input.value =
+        state[key] ?? "";
+
+    }
+
+  });
+
+}
+
+
+$$(
+  "[data-state]"
+).forEach(input => {
+
+  input.addEventListener(
+    "focus",
+    snapshot
+  );
+
+
+  const eventName =
+    (
+      input.type ===
+      "checkbox" ||
+      input.tagName ===
+      "SELECT"
+    )
+      ? "change"
+      : "input";
+
+
+  input.addEventListener(
+    eventName,
+    () => {
+
+      const key =
+        input.dataset.state;
+
+
+      state[key] =
+        input.type ===
+        "checkbox"
+          ? input.checked
+          : input.value;
+
+
+      if (
+        key ===
+        "fontScale"
+      ) {
+
+        state.fontScale =
+          Number(
+            input.value
+          );
+
+      }
+
+
+      render();
+
+    }
+  );
+
+});
+
+
+/* =========================================================
+   PAGE NAV
+========================================================= */
+
+function switchPage(page) {
+
+  $$(
+    ".main-tab"
+  ).forEach(tab => {
+
+    tab.classList.toggle(
+      "active",
+      tab.dataset.page ===
+      page
+    );
+
+  });
+
+
+  $$(
+    ".tab-page"
+  ).forEach(section => {
+
+    section.classList.toggle(
+      "active",
+      section.id ===
+      `page-${page}`
+    );
+
+  });
+
+
+  if (
+    page ===
+    "templates"
+  ) {
+    renderTemplates();
+  }
+
+
+  if (
+    page ===
+    "export"
+  ) {
+    renderExport();
+  }
+
+}
+
+
+$$(
+  ".main-tab"
+).forEach(tab => {
+
+  tab.addEventListener(
+    "click",
+    () => {
+
+      switchPage(
+        tab.dataset.page
+      );
+
+    }
+  );
+
+});
+
+
+/* =========================================================
+   PREVIEW CLIENT
+========================================================= */
+
+$$(
+  "[data-client]"
+).forEach(button => {
+
+  button.addEventListener(
+    "click",
+    () => {
+
+      $$(
+        "[data-client]"
+      ).forEach(item => {
+
+        item.classList.remove(
+          "active"
+        );
+
+      });
+
+
+      button.classList.add(
+        "active"
+      );
+
+
+      $("#clientName")
+        .textContent =
+        `${button.textContent.trim()} preview`;
+
+    }
+  );
+
+});
+
+
+/* =========================================================
+   WIDTH PREVIEW
+========================================================= */
+
+$$(
+  "[data-width]"
+).forEach(button => {
+
+  button.addEventListener(
+    "click",
+    () => {
+
+      $$(
+        "[data-width]"
+      ).forEach(item => {
+
+        item.classList.remove(
+          "active"
+        );
+
+      });
+
+
+      button.classList.add(
+        "active"
+      );
+
+
+      const shell =
+        $("#mailShell");
+
+
+      shell.classList.remove(
+        "mobile",
+        "narrow"
+      );
+
+
+      if (
+        button.dataset.width !==
+        "desktop"
+      ) {
+
+        shell.classList.add(
+          button.dataset.width
+        );
+
+      }
+
+    }
+  );
+
+});
+
+
+/* =========================================================
+   EMAIL DARK
+========================================================= */
+
+$("#emailThemeBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      $("#mailShell")
+        .classList.toggle(
+          "email-dark"
+        );
+
+    }
+  );
+
+
+/* =========================================================
+   UI THEME
+========================================================= */
+
+$("#themeBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      state.uiTheme =
+        state.uiTheme ===
+        "dark"
+          ? "light"
+          : "dark";
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   CONTRAST
+========================================================= */
+
+$("#contrastBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      state.contrast =
+        !state.contrast;
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   LANGUAGE
+========================================================= */
+
+$("#languageBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      state.language =
+        state.language ===
+        "ro"
+          ? "en"
+          : "ro";
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   UNDO / REDO
+========================================================= */
+
+$("#undoBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      if (
+        !history.length
+      ) {
+
+        toast(
+          "Nu există modificări anterioare."
+        );
+
+        return;
+      }
+
+
+      future.push(
+        JSON.stringify(
+          state
+        )
+      );
+
+
+      state =
+        JSON.parse(
+          history.pop()
+        );
+
+
+      syncInputs();
+      render();
+
+    }
+  );
+
+
+$("#redoBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      if (
+        !future.length
+      ) {
+
+        toast(
+          "Nu există modificări de refăcut."
+        );
+
+        return;
+      }
+
+
+      history.push(
+        JSON.stringify(
+          state
+        )
+      );
+
+
+      state =
+        JSON.parse(
+          future.pop()
+        );
+
+
+      syncInputs();
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   COPY
+========================================================= */
+
+async function copyText(
+  text
+) {
+
+  try {
+
+    await navigator.clipboard
+      .writeText(text);
+
+  } catch {
+
+    const textarea =
+      document.createElement(
+        "textarea"
+      );
+
+    textarea.value =
+      text;
+
+    textarea.style.position =
+      "fixed";
+
+    textarea.style.opacity =
+      "0";
+
+    document.body.appendChild(
+      textarea
+    );
+
+    textarea.select();
+
+    document.execCommand(
+      "copy"
+    );
+
+    textarea.remove();
+
+  }
+
+}
+
+
+$("#copySignatureBtn")
+  .addEventListener(
+    "click",
+    async () => {
+
+      await copyText(
+        buildSignature()
+      );
+
+      toast(
+        translations[
+          state.language
+        ].copied
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   IMPORT INSPECT
+========================================================= */
+
+$("#inspectImportBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      const html =
+        $("#importHtml")
+          .value;
+
+
+      const results =
+        [];
+
+
+      if (
+        /<table/i.test(
+          html
+        )
+      ) {
+
+        results.push([
+          "good",
+          "Structură pe tabele detectată."
+        ]);
+
+      } else {
+
+        results.push([
+          "warn",
+          "Nu a fost detectată o structură pe tabele."
+        ]);
+
+      }
+
+
+      if (
+        /style=/i.test(
+          html
+        )
+      ) {
+
+        results.push([
+          "good",
+          "Au fost detectate stiluri inline."
+        ]);
+
+      } else {
+
+        results.push([
+          "warn",
+          "Nu au fost detectate stiluri inline."
+        ]);
+
+      }
+
+
+      if (
+        /<script/i.test(
+          html
+        )
+      ) {
+
+        results.push([
+          "bad",
+          "JavaScript detectat — nu este potrivit pentru semnătura email."
+        ]);
+
+      }
+
+
+      if (
+        /position\s*:/i.test(
+          html
+        )
+      ) {
+
+        results.push([
+          "warn",
+          "CSS positioning poate crea probleme în clienții de email."
+        ]);
+
+      }
+
+
+      $("#importResult")
+        .innerHTML =
+        results
+          .map(
+            ([type, text]) => `
+<div class="audit-item ${type}">
+
+<b>
+${
+  type === "good"
+    ? "✓"
+    : type === "warn"
+    ? "!"
+    : "×"
+}
+</b>
+
+<div>
+${escapeHtml(
+  text
+)}
+</div>
+
+</div>
+`
+          )
+          .join("");
+
+    }
+  );
+
+
+/* =========================================================
+   CONVERT IMPORT
+========================================================= */
+
+$("#convertImportBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      const html =
+        $("#importHtml")
+          .value;
+
+
+      const emailMatch =
+        html.match(
+          /mailto:([^"'<> ]+)/i
+        );
+
+
+      const phoneMatch =
+        html.match(
+          /tel:([^"'<> ]+)/i
+        );
+
+
+      snapshot();
+
+
+      if (
+        emailMatch
+      ) {
+
+        state.email =
+          emailMatch[1];
+
+      }
+
+
+      if (
+        phoneMatch
+      ) {
+
+        state.phone =
+          decodeURIComponent(
+            phoneMatch[1]
+          );
+
+      }
+
+
+      state.template =
+        "laurai";
+
+
+      syncInputs();
+      render();
+      switchPage(
+        "build"
+      );
+
+
+      toast(
+        "Semnătura a fost convertită în stil LaurAi."
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   EXPORT MODES
+========================================================= */
+
+$$(
+  "[data-export]"
+).forEach(button => {
+
+  button.addEventListener(
+    "click",
+    () => {
+
+      $$(
+        "[data-export]"
+      ).forEach(item => {
+
+        item.classList.remove(
+          "active"
+        );
+
+      });
+
+
+      button.classList.add(
+        "active"
+      );
+
+
+      exportMode =
+        button.dataset.export;
+
+
+      renderExport();
+
+    }
+  );
+
+});
+
+
+$("#copyExportBtn")
+  .addEventListener(
+    "click",
+    async () => {
+
+      await copyText(
+        getExportValue()
+      );
+
+      toast(
+        "Export copiat ✓"
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   DOWNLOAD
+========================================================= */
+
+$("#downloadExportBtn")
+  .addEventListener(
+    "click",
+    () => {
+
+      const types = {
+
+        html: [
+          "laurai-email-signature.html",
+          "text/html"
+        ],
+
+        plain: [
+          "laurai-email-signature.txt",
+          "text/plain"
+        ],
+
+        json: [
+          "laurai-signature-preset.json",
+          "application/json"
+        ],
+
+        vcard: [
+          "laura-andreea.vcf",
+          "text/vcard"
+        ],
+
+        utm: [
+          "laurai-signature-utm.txt",
+          "text/plain"
+        ],
+
+        share: [
+          "laurai-signature-share.txt",
+          "text/plain"
+        ]
+
+      };
+
+
+      const [
+        filename,
+        mime
+      ] =
+        types[
+          exportMode
+        ];
+
+
+      const blob =
+        new Blob(
+          [
+            getExportValue()
+          ],
+          {
+            type: mime
+          }
+        );
+
+
+      const objectUrl =
+        URL.createObjectURL(
+          blob
+        );
+
+
+      const link =
+        document.createElement(
+          "a"
+        );
+
+
+      link.href =
+        objectUrl;
+
+      link.download =
+        filename;
+
+
+      document.body
+        .appendChild(
+          link
+        );
+
+
+      link.click();
+      link.remove();
+
+
+      URL.revokeObjectURL(
+        objectUrl
+      );
+
+
+      toast(
+        "Fișier exportat ✓"
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   SHARE PRESET IMPORT
+========================================================= */
+
+function loadSharedPreset() {
+
+  if (
+    !location.hash
+      .startsWith(
+        "#preset="
+      )
+  ) {
+    return;
+  }
+
+
+  try {
+
+    const raw =
+      location.hash
+        .replace(
+          "#preset=",
+          ""
+        );
+
+
+    const decoded =
+      decodeURIComponent(
+        escape(
+          atob(
+            raw
+          )
+        )
+      );
+
+
+    state = {
+      ...defaults,
+      ...JSON.parse(
+        decoded
+      )
+    };
+
+  } catch {
+
+    console.warn(
+      "Shared preset could not be loaded."
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    const modifier =
+      event.ctrlKey ||
+      event.metaKey;
+
+
+    if (
+      modifier &&
+      event.key.toLowerCase() ===
+      "z" &&
+      !event.shiftKey
+    ) {
+
+      event.preventDefault();
+
+      $("#undoBtn")
+        .click();
+
+    }
+
+
+    if (
+      modifier &&
+      (
+        event.key.toLowerCase() ===
+        "y" ||
+        (
+          event.shiftKey &&
+          event.key.toLowerCase() ===
+          "z"
+        )
+      )
+    ) {
+
+      event.preventDefault();
+
+      $("#redoBtn")
+        .click();
+
+    }
+
+
+    if (
+      modifier &&
+      event.key.toLowerCase() ===
+      "e"
+    ) {
+
+      event.preventDefault();
+
+      switchPage(
+        "export"
+      );
+
+    }
+
+
+    if (
+      modifier &&
+      event.key.toLowerCase() ===
+      "c" &&
+      event.shiftKey
+    ) {
+
+      event.preventDefault();
+
+      $("#copySignatureBtn")
+        .click();
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+loadSharedPreset();
+
+syncInputs();
+
+renderTemplates();
+
+render();
+</script>
+
+</body>
+</html>
